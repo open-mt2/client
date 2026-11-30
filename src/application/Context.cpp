@@ -7,14 +7,11 @@
 
 bool __IS_TEST_SERVER_MODE__ = false;
 
-namespace
-{
-	char gs_errorString[512] = "";
-}
-
 namespace OMT2Client::Application
 {
-	Context::Context() : m_instance(Neoeter::Platform::ModuleHandle())
+	char error_string[512] = "";
+
+	Context::Context() : instance(Neoeter::Platform::ModuleHandle())
 	{
 	}
 
@@ -22,7 +19,7 @@ namespace OMT2Client::Application
 
 	PlatformInstance Context::Instance() const
 	{
-		return m_instance;
+		return instance;
 	}
 
 	bool Context::IsDebug()
@@ -83,21 +80,16 @@ namespace OMT2Client::Application
 	{
 		if (error == nullptr)
 		{
-			gs_errorString[0] = '\0';
+			error_string[0] = '\0';
 			return;
 		}
 
-		strncpy(gs_errorString, error, sizeof(gs_errorString) - 1);
-		gs_errorString[sizeof(gs_errorString) - 1] = '\0';
+		strncpy(error_string, error, sizeof(error_string) - 1);
+		error_string[sizeof(error_string) - 1] = '\0';
 	}
 
 	const char* Context::ErrorString()
 	{
-		return gs_errorString;
+		return error_string;
 	}
-}
-
-void ApplicationSetErrorString(const char* szErrorString)
-{
-	OMT2Client::Application::Context::SetErrorString(szErrorString);
 }

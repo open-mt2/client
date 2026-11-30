@@ -5,7 +5,7 @@
 
 namespace OMT2Client::Application
 {
-	class CommandLine;
+	class CLI;
 	class Context;
 }
 
@@ -29,7 +29,7 @@ namespace OMT2Client::Application
 			GameSession(const GameSession&) = delete;
 			GameSession& operator=(const GameSession&) = delete;
 
-			Result Run(const CommandLine& arguments);
+			Result Run(const CLI& arguments);
 
 		private:
 			bool Prepare();

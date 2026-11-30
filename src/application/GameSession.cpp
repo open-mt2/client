@@ -1,18 +1,13 @@
 #include <Client/Application/GameSession.h>
-
-#include <Client/UI/StdAfx.h>
-
 #include <Client/Application/CLI.h>
 #include <Client/Application/Context.h>
 #include <Client/Application/Packs.h>
 #include <Client/Python/Host/PythonHostAdapter.h>
 #include <Client/UI/Widget/LoadingScreen.h>
-#include <Client/Locale/Locale.h>
 #include <Client/Python/Application/PythonApplication.h>
 #include <Client/Python/Background/PythonBackground.h>
 #include <Neoeter/IO/EterPackManager.h>
 #include <Neoeter/Platform/Base/Debug.h>
-#include <Neoeter/Render/Util.h>
 #include <Neoeter/Platform/Platform.h>
 
 #include <cstdint>
@@ -29,7 +24,7 @@ namespace OMT2Client::Application
 
 	GameSession::~GameSession() = default;
 
-	GameSession::Result GameSession::Run(const CommandLine& arguments)
+	GameSession::Result GameSession::Run(const CLI& arguments)
 	{
 		if (!Prepare())
 			return Result::Aborted;

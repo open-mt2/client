@@ -1,20 +1,13 @@
 #include <Client/Application/CLI.h>
-
-#include <Client/Application/Context.h>
-#include <Client/Locale/Locale.h>
 #include <Client/Application/Version.h>
-#include <Neoeter/Platform/Base/Debug.h>
 #include <Neoeter/Platform/Base/Utils.h>
 #include <Neoeter/Render/Util.h>
 
-#include <cstdio>
-#include <cstring>
 #include <vector>
 
 namespace OMT2Client::Application
 {
-	CommandLine::CommandLine(const std::string& commandLine)
-		: m_commandLine(commandLine), m_pythonCommandLine(NormalizePythonCommandLine()), m_argv(nullptr), m_count(0), m_pauseBeforeScript(false)
+	CLI::CLI(const std::string& commandLine) : m_commandLine(commandLine), m_pythonCommandLine(NormalizePythonCommandLine()), m_argv(nullptr), m_count(0), m_pauseBeforeScript(false)
 	{
 		m_argv = CommandLineToArgv(m_commandLine.empty() ? const_cast<PCHAR>("") : &m_commandLine[0], &m_count);
 
@@ -23,12 +16,12 @@ namespace OMT2Client::Application
 		m_pauseBeforeScript = !tokens.empty() && tokens[0] == "--pause-before-create-window";
 	}
 
-	CommandLine::~CommandLine()
+	CLI::~CLI()
 	{
 		SAFE_FREE_GLOBAL(m_argv);
 	}
 
-	CommandLine::Result CommandLine::Process()
+	CLI::Result CLI::Process()
 	{
 		bool quit = false;
 
@@ -37,38 +30,22 @@ namespace OMT2Client::Application
 			const char* argument = m_argv[i];
 			if (argument == nullptr)
 				continue;
-
-			if (strcmp(argument, "--perforce-revision") == 0)
-			{
-				WriteRevisionFile();
-				quit = true;
-			}
-			else if (strcmp(argument, "--locale") == 0)
-			{
-				WriteLocaleFile();
-				quit = true;
-			}
-			else if (strncmp(argument, "/timestamp", strlen("/timestamp")) == 0)
-			{
-				PrintVersionBanner();
-				quit = true;
-			}
 		}
 
 		return quit ? Result::ExitSuccess : Result::Continue;
 	}
 
-	const std::string& CommandLine::PythonCommandLine() const
+	const std::string& CLI::PythonCommandLine() const
 	{
 		return m_pythonCommandLine;
 	}
 
-	bool CommandLine::PauseBeforeScript() const
+	bool CLI::PauseBeforeScript() const
 	{
 		return m_pauseBeforeScript;
 	}
 
-	std::string CommandLine::NormalizePythonCommandLine() const
+	std::string CLI::NormalizePythonCommandLine() const
 	{
 		const char* loginMark = "-cs";
 		const char* plainLoginMark = "-ncs";
@@ -101,46 +78,17 @@ namespace OMT2Client::Application
 		return m_commandLine;
 	}
 
-	void CommandLine::WriteRevisionFile() const
+	std::string ParseArgcArgv(int argc, char** argv)
 	{
-		char moduleName[MAX_PATH];
-		char versionPath[MAX_PATH + 16];
-		GetModuleFileName(NULL, moduleName, sizeof(moduleName));
-		snprintf(versionPath, sizeof(versionPath), "%s.version", moduleName);
-
-		FILE* file = fopen(versionPath, "wt");
-		if (file == nullptr)
-			return;
-
-		fprintf(file, "r%d\n", OPENMT2_GET_VERSION());
-		fclose(file);
-	}
-
-	void CommandLine::WriteLocaleFile() const
-	{
-		FILE* file = fopen("locale.txt", "wt");
-		if (file == nullptr)
-			return;
-
-		fprintf(file, "service[%s] code_page[%d]", LocaleService_GetName(), LocaleService_GetCodePage());
-		fclose(file);
-	}
-
-	void CommandLine::PrintVersionBanner() const
-	{
-		if (Context::IsDebug())
+		std::string command;
+		for (int i = 1; i < argc; ++i)
 		{
-			if (Context::IsTestServer())
-				LogBoxf("OpenMT2 BINARY TEST DEBUG VERSION %s  ( MS C++ %d Compiled )", __TIMESTAMP__, Context::CompilerVersion());
-			else
-				LogBoxf("OpenMT2 BINARY DEBUG VERSION %s ( MS C++ %d Compiled )", __TIMESTAMP__, Context::CompilerVersion());
+			if (i > 1)
+				command += ' ';
+
+			command += argv[i];
 		}
-		else
-		{
-			if (Context::IsTestServer())
-				LogBoxf("OpenMT2 BINARY TEST VERSION %s  ( MS C++ %d Compiled )", __TIMESTAMP__, Context::CompilerVersion());
-			else
-				LogBoxf("OpenMT2 BINARY DISTRIBUTE VERSION %s ( MS C++ %d Compiled )", __TIMESTAMP__, Context::CompilerVersion());
-		}
+
+		return command;
 	}
 }
